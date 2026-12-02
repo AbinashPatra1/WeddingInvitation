@@ -104,9 +104,12 @@ button { cursor: pointer; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 34px;
-  padding: 24px;
+  justify-content: flex-start;
+  gap: 24px;
+  /* --art-h = the height of the background artwork as it is drawn (cover, top-aligned). Shiva and Parvati sit in its
+     lower third, so the text and envelope start about 20% down and stay inside the empty arch above them. */
+  --art-h: max(100svh, 177.78vw);
+  padding: min(calc(var(--art-h) * 0.2), 38svh) 24px 24px;
   background: url("../assets/bg.jpg") center top / cover no-repeat, var(--cream);
   transition: opacity 0.9s var(--ease), visibility 0.9s;
 }

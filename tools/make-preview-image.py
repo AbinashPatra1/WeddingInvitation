@@ -3,45 +3,49 @@
   assets/og-preview-groom.jpg  from tools/source/preview-poster-groom.webp   (used by the /abinash/ pages)
   assets/og-preview-bride.jpg  from tools/source/preview-poster-bride.webp   (used by the /pari/ pages)
 
-Each tall poster is shown whole in the middle, over a soft blurred copy of itself
-that fills the wide frame. Kept under ~300 KB because WhatsApp ignores bigger preview images.
+WhatsApp shows wide pictures (about 1.9 : 1) as a big card, but a tall picture as a tiny thumbnail. The posters are tall,
+so each preview is a WIDE crop of the poster: the band with the title, both names, the date and the place, filling the
+frame. The sides are padded with a soft blurred extension of the poster so the band can be a little taller than a plain
+crop would allow. Kept under ~300 KB because WhatsApp ignores bigger preview images.
 
-Run from the repo root:  python3 tools/make-preview-image.py        (needs Pillow)
+Run from the repo root:  python3 tools/make-preview-image.py        (needs Pillow + numpy)
 """
 import os
+import numpy as np
 from PIL import Image, ImageFilter, ImageEnhance
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 W, H = 1200, 630
 
+# which band of the poster (source pixels, top and bottom) goes into the preview
+BAND = {"groom": (418, 1045), "bride": (418, 1045)}
+FEATHER = 46   # px over which the sharp band melts into the blurred sides
+
+
 def build(side):
     poster = Image.open(os.path.join(ROOT, "tools", "source", f"preview-poster-{side}.webp")).convert("RGB")
+    y0, y1 = BAND[side]
+    band = poster.crop((0, y0, poster.width, y1))
+    scale = H / band.height
+    bw = round(band.width * scale)
+    sharp = band.resize((bw, H), Image.LANCZOS)
 
-    # background: the poster blown up to fill the frame, blurred and a little lighter
-    scale = W / poster.width
-    bg = poster.resize((W, round(poster.height * scale)), Image.LANCZOS)
-    top = round((bg.height - H) * 0.42)
-    bg = bg.crop((0, top, W, top + H)).filter(ImageFilter.GaussianBlur(28))
-    bg = ImageEnhance.Brightness(bg).enhance(1.05)
+    # sides: the same band stretched to the full width and blurred
+    wide = band.resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(26))
+    wide = ImageEnhance.Brightness(wide).enhance(1.04)
+    canvas = wide.copy()
 
-    # foreground: the whole poster, full height with a small margin
-    ph = H - 36
-    pw = round(poster.width * ph / poster.height)
-    fg = poster.resize((pw, ph), Image.LANCZOS)
+    # the sharp band in the middle with feathered left and right edges
+    x0 = (W - bw) // 2
+    mask = np.ones((H, bw), dtype="float32")
+    ramp = np.clip(np.arange(bw) / FEATHER, 0, 1)
+    ramp = np.minimum(ramp, ramp[::-1])
+    mask *= ramp[None, :]
+    canvas.paste(sharp, (x0, 0), Image.fromarray((mask * 255).astype("uint8")))
 
-    # soft shadow behind it
-    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    box = Image.new("RGBA", (pw, ph), (60, 40, 20, 130))
-    shadow.paste(box, ((W - pw) // 2 + 4, 18 + 8))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(14))
-    out = bg.convert("RGBA")
-    out.alpha_composite(shadow)
-    out.paste(fg, ((W - pw) // 2, 18))
-
-    out = out.convert("RGB")
     path = os.path.join(ROOT, "assets", f"og-preview-{side}.jpg")
-    for q in (88, 82, 76, 70, 64):
-        out.save(path, "JPEG", quality=q, optimize=True, progressive=True)
+    for q in (90, 84, 78, 72, 66):
+        canvas.save(path, "JPEG", quality=q, optimize=True, progressive=True)
         if os.path.getsize(path) < 280 * 1024:
             break
     print(f"wrote assets/og-preview-{side}.jpg  {W}x{H}  {os.path.getsize(path) // 1024} KB (quality {q})")

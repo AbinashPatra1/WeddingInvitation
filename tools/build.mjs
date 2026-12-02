@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://abinashpatra1.github.io/WeddingInvitation";
 /* one link-preview image per side (built by tools/make-preview-image.py); bump v when you change a picture */
-const previewImage = (side) => `${SITE}/assets/og-preview-${side}.jpg?v=1`;
+const previewImage = (side) => `${SITE}/assets/og-preview-${side}.jpg?v=2`;
 const SPRITE = readFileSync(join(ROOT, "tools", "sprite.html"), "utf8");
 
 /* ------------------------------------------------------------------ shared facts */
@@ -28,12 +28,15 @@ const WEDDING_PLAN = [
   { time: "6:00 AM", t24: "06:00", note: "11 Feb", noteOr: "୧୧ ଫେବୃ", label: "Bidai", labelOr: "ବିଦାୟ" },
 ];
 const MAPS = {
+  temple: "https://maps.app.goo.gl/hMyFZrRNAsmVHJ2B6",
   parija: "https://maps.app.goo.gl/33aai4weEGtk834v9",
   patra: "https://maps.app.goo.gl/cMWfeXijimVZaX8m6",
   mandap: "https://maps.app.goo.gl/RopJnxUpWHEfgMF47",
   noc: "https://maps.app.goo.gl/n7MHrjqUbhgPd3dr6",
 };
 const VENUE = {
+  temple: { name: "Shree Rama Nigameswar Temple", addr: "Ring Rd, Chahata Nagar, Kaphala Colony, Kataka", map: MAPS.temple,
+    nameOr: "ଶ୍ରୀ ରାମ ନିଗମେଶ୍ୱର ମନ୍ଦିର", addrOr: "ରିଙ୍ଗ ରୋଡ୍, ଚାହାଟା ନଗର, କଫଳା କଲୋନୀ, କଟକ" },
   parija: { name: "Residence of Mrs & Mr Parija", addr: "Tentulipada, Tirtol, Jagatsinghpur", map: MAPS.parija,
     nameOr: "ଶ୍ରୀମତୀ ଓ ଶ୍ରୀ ପରିଜାଙ୍କ ବାସଭବନ", addrOr: "ତେନ୍ତୁଳିପଦା, ତିର୍ତୋଲ, ଜଗତସିଂହପୁର" },
   patra: { name: "Residence of Mrs & Mr Patra", addr: "Chetana Bhavan, Kukudapada, Balia, Baleswar", map: MAPS.patra,
@@ -45,6 +48,7 @@ const VENUE = {
 };
 /* start/end are IST. End times are assumptions used only for the "Save to calendar" file. */
 const EV = {
+  engagement: { art: "engagement", icon: "i-rings", title: "Engagement", date: "2027-01-27", start: "10:00", end: "12:00", venue: VENUE.temple },
   sangeetMehendi: { art: "sangeet", paint: "sangeet-mehendi", icon: "i-music", title: "Sangeet & Mehendi", date: "2027-02-09", start: "19:00", end: "23:00", venue: VENUE.parija },
   mehendiGroom: { art: "mehendi", paint: "mehendi", icon: "i-music", title: "Mehendi", date: "2027-02-09", start: "19:00", end: "23:00", venue: VENUE.patra },
   haldiBride: { art: "haldi", icon: "i-haldi", title: "Haldi", date: "2027-02-10", start: "09:00", end: "13:00", venue: VENUE.parija },
@@ -55,8 +59,8 @@ const EV = {
 
 /* ------------------------------------------------------------------ the four invitations */
 const PAGES = [
-  { path: "pari/v1", label: "Bride v1", side: "bride", events: [EV.sangeetMehendi, EV.wedding] },
-  { path: "pari/v2", label: "Bride v2", side: "bride", events: [EV.haldiBride, EV.wedding] },
+  { path: "pari/v1", label: "Bride v1", side: "bride", events: [EV.engagement, EV.sangeetMehendi, EV.haldiBride, EV.wedding] },
+  { path: "pari/v2", label: "Bride v2", side: "bride", events: [EV.wedding] },
   { path: "abinash/v1", label: "Groom v1", side: "groom", events: [EV.mehendiGroom, EV.haldiGroom, EV.wedding, EV.reception] },
   { path: "abinash/v2", label: "Groom v2", side: "groom", events: [EV.haldiGroom, EV.wedding, EV.reception] },
 ];
@@ -96,6 +100,7 @@ const OD_DAYS = ["ରବିବାର", "ସୋମବାର", "ମଙ୍ଗଳବ
 const OD_MONTHS = ["ଜାନୁଆରୀ", "ଫେବୃଆରୀ", "ମାର୍ଚ୍ଚ", "ଏପ୍ରିଲ", "ମଇ", "ଜୁନ", "ଜୁଲାଇ", "ଅଗଷ୍ଟ", "ସେପ୍ଟେମ୍ବର", "ଅକ୍ଟୋବର", "ନଭେମ୍ବର", "ଡିସେମ୍ବର"];
 const OD_MON_SHORT = ["ଜାନୁ", "ଫେବୃ", "ମାର୍ଚ୍ଚ", "ଏପ୍ରି", "ମଇ", "ଜୁନ", "ଜୁଲା", "ଅଗ", "ସେପ୍ଟେ", "ଅକ୍ଟୋ", "ନଭେ", "ଡିସେ"];
 const OD_TITLES = {
+  "Engagement": "ଏଙ୍ଗେଜମେଣ୍ଟ",
   "Sangeet & Mehendi": "ସଂଗୀତ ଓ ମେହେନ୍ଦି",
   "Mehendi": "ମେହେନ୍ଦି",
   "Haldi": "ହଳଦୀ",

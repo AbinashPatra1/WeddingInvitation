@@ -225,6 +225,55 @@
           { transform: "translate(" + (x + rand(-60, 60)) + "px," + (-80) + "px) rotate(" + (r + 180) + "deg) scale(1.1)", opacity: 0 }
         ], { duration: rand(2800, 3900), delay: rand(0, 900), easing: "ease-out", fill: "both" });
       }
+    } else if (kind === "engagement") {             // the groom's and the bride's rings roll in and clink over the card
+      var ex = w / 2, ey = h * 0.4, RING = 84;
+      var gold = '<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".5" stop-color="#d9a93a"/><stop offset="1" stop-color="#9a6e1f"/></linearGradient></defs>';
+      var band = '<circle cx="40" cy="48" r="23" fill="none" stroke="url(#rg)" stroke-width="9"/><circle cx="40" cy="48" r="23" fill="none" stroke="#fff6cf" stroke-width="2" opacity=".6" stroke-dasharray="36 120" stroke-dashoffset="-8"/>';
+      var groomRing = doc.createElement("i"), brideRing = doc.createElement("i");
+      groomRing.className = "ringG";
+      groomRing.innerHTML = '<svg viewBox="0 0 80 80" width="' + RING + '" height="' + RING + '">' + gold + band + '</svg>';
+      brideRing.className = "ringB";
+      brideRing.innerHTML = '<svg viewBox="0 0 80 80" width="' + RING + '" height="' + RING + '">' + gold + band + '<polygon points="40,6 49,16 40,29 31,16" fill="#eaf6ff" stroke="#d9a93a" stroke-width="2.2"/><path d="M40 8 L40 26 M33 16 H47" stroke="#fff" stroke-width="1.3" opacity=".9"/></svg>';
+      var gap = RING * 0.31, ox = ex - RING / 2, oy = ey - RING / 2;   // ox/oy: top-left of a ring that sits dead centre
+      function ringFrames(sign, spin) {
+        function at(dx, dy, rot, sc, op, off) {
+          var f = { transform: "translate(" + (ox + sign * dx) + "px," + (oy + dy) + "px) rotate(" + (spin * rot) + "deg) scale(" + sc + ")", opacity: op };
+          if (off !== undefined) f.offset = off;
+          return f;
+        }
+        return [
+          at(w * 0.55, 40, -300, 0.6, 0),
+          at(gap * 3, -14, -60, 1, 1, 0.4),
+          at(gap + 2, -6, 14, 1.05, 1, 0.52),          // contact: the clink
+          at(gap * 1.9, -22, -10, 1, 1, 0.62),         // bounce apart
+          at(gap + 2, -4, 5, 1, 1, 0.74),
+          at(gap + 6, -4, 0, 1, 1, 0.86),
+          at(gap + 6, -40, 10, 0.9, 0)
+        ];
+      }
+      // the groom's band from the left, the bride's diamond ring from the right
+      add(groomRing, ringFrames(-1, 1), { duration: 2500, easing: "ease-in-out", fill: "both" });
+      add(brideRing, ringFrames(1, -1), { duration: 2500, easing: "ease-in-out", fill: "both" });
+      // a flash and sparkles at the moment they touch (about 52% of the way through)
+      var flash = doc.createElement("i");
+      flash.className = "ringflash";
+      add(flash, [
+        { transform: "translate(" + (ex - 70) + "px," + (ey - 74) + "px) scale(0.2)", opacity: 0 },
+        { transform: "translate(" + (ex - 70) + "px," + (ey - 74) + "px) scale(0.2)", opacity: 0, offset: 0.5 },
+        { transform: "translate(" + (ex - 70) + "px," + (ey - 74) + "px) scale(1.1)", opacity: 0.95, offset: 0.56 },
+        { transform: "translate(" + (ex - 70) + "px," + (ey - 74) + "px) scale(1.8)", opacity: 0, offset: 0.76 },
+        { transform: "translate(" + (ex - 70) + "px," + (ey - 74) + "px) scale(1.8)", opacity: 0 }
+      ], { duration: 2500, easing: "ease-out", fill: "both" });
+      var marks = ["✨", "✨", "💍", "✨", "🤍"];
+      for (i = 0; i < 20; i++) {
+        var ang = (i / 20) * Math.PI * 2, dst = rand(70, 150), sp2 = piece(marks[i % marks.length], marks[i % marks.length] === "💍" ? 1.5 : rand(1, 1.8));
+        add(sp2, [
+          { transform: "translate(" + ex + "px," + (ey - 6) + "px) scale(0)", opacity: 0 },
+          { transform: "translate(" + ex + "px," + (ey - 6) + "px) scale(0)", opacity: 1, offset: 0.5 },
+          { transform: "translate(" + (ex + Math.cos(ang) * dst) + "px," + (ey - 6 + Math.sin(ang) * dst) + "px) scale(1.15)", opacity: 1, offset: 0.68 },
+          { transform: "translate(" + (ex + Math.cos(ang) * dst * 1.2) + "px," + (ey - 6 + Math.sin(ang) * dst * 1.2 + 26) + "px) scale(0.8)", opacity: 0 }
+        ], { duration: 2500, easing: "ease-out", fill: "both" });
+      }
     } else if (kind === "reception") {              // two cocktail glasses swing in and clink
       var cx = w / 2, cy = h * 0.42, gl = doc.createElement("i"), gr = doc.createElement("i");
       gl.className = "glassL"; gl.textContent = "🍸";

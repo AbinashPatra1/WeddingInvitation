@@ -1555,3 +1555,7 @@ body.is-open .progress { opacity: 1; }
 
 /* the share button at the very end of the page */
 .footer__share { margin-top: 22px; min-height: 50px; padding: 0 26px; }
+
+/* the invitation line above the share button (abinash/v2) */
+.footer__invite { max-width: 31ch; margin: 10px auto 0; font-family: var(--font-serif); font-style: italic; font-size: 1.2rem; line-height: 1.5; color: var(--ink); }
+html[lang="or"] .footer__invite { font-size: 1.05rem; line-height: 1.7; font-style: normal; }

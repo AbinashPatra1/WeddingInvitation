@@ -3,7 +3,7 @@
 
 Sources (tools/source/):  couple-groom.webp, couple-bride.webp
 Outputs (assets/):
-  groom.webp, bride.webp           the photos. The white paper around them is tinted to the page colour (IVORY), so the
+  groom.webp, bride.webp           the photos (groom-v2.webp: the groom's photo on /abinash/v2/). The white paper around them is tinted to the page colour (IVORY), so the
                                    torn / blurry border shows against the page and never as a white box.
   back-groom.webp, back-bride.webp the same torn outline filled with warm paper: the back of the card when it is flipped.
 
@@ -116,6 +116,22 @@ def make(name):
     print(f"  {name}: photo + back written")
 
 
+def make_variant(name, source, box, shape_from, gain=1.0):
+    """An ordinary photo (no painted border) dressed like the others: cropped to 3:4, brightened a touch, then given the
+    same torn, blurry outline as `shape_from` (taken from that photo's back-*.webp)."""
+    img = Image.open(os.path.join(SRC, source)).convert("RGB").crop(box).resize((W, H), Image.LANCZOS)
+    arr = brighten(np.asarray(img), gain).astype("float32")
+    shape = np.asarray(Image.open(os.path.join(OUT, f"back-{shape_from}.webp")).convert("RGBA"))[..., 3].astype("float32") / 255.0
+    soft = blur(shape * 255, 5) / 255.0                       # a slightly wider, softer edge than the painted ones
+    soft = np.clip((soft - 0.2) / 0.7, 0, 1)
+    soft = (soft * soft * (3 - 2 * soft))[..., None]
+    out = arr * soft + IVORY * (1 - soft)
+    Image.fromarray(np.clip(out, 0, 255).astype("uint8")).save(os.path.join(OUT, f"{name}.webp"), "WEBP", quality=88, method=6)
+    print(f"  {name}: written (outline from {shape_from})")
+
+
 if __name__ == "__main__":
     for n in ("groom", "bride"):
         make(n)
+    # abinash/v2 uses a different groom photo: crop 452..1577 x 40..1540 of the 2000 x 1904 original, head and waist-up
+    make_variant("groom-v2", "couple-groom-v2.jpg", (452, 40, 1577, 1540), "groom", gain=1.08)

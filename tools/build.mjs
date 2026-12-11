@@ -62,7 +62,12 @@ const PAGES = [
   { path: "pari/v1", label: "Bride v1", side: "bride", events: [EV.engagement, EV.sangeetMehendi, EV.haldiBride, EV.wedding] },
   { path: "pari/v2", label: "Bride v2", side: "bride", events: [EV.wedding] },
   { path: "abinash/v1", label: "Groom v1", side: "groom", events: [EV.mehendiGroom, EV.haldiGroom, EV.wedding, EV.reception] },
-  { path: "abinash/v2", label: "Groom v2", side: "groom", events: [EV.haldiGroom, EV.wedding, EV.reception] },
+  { path: "abinash/v2", label: "Groom v2", side: "groom", events: [EV.haldiGroom, EV.wedding, EV.reception],
+    // options only this page uses
+    groomPhoto: "groom-v2",        // a different photo of the groom (assets/groom-v2.webp)
+    onlyDaughter: true,            // "Only daughter of ..." under the bride
+    noShagun: true,                // no Shagun / gift section
+    inviteLine: true }             // the "we cordially invite you & your family ..." line above the Share button,
 ];
 
 /* ------------------------------------------------------------------ helpers */
@@ -190,12 +195,12 @@ function page(p) {
   const up = "../../";
   const pageTitle = `${first} &amp; ${second} · Wedding Invitation`;
   const ogDesc = "Join us as we begin our forever · 10 February 2027 · Tirtol, Odisha";
-  const coupleCard = (key, name, nameOr, prefixOr, role, kinEn, kinOr, fact) => `
+  const coupleCard = (key, name, nameOr, prefixOr, role, kinEn, kinOr, fact, photo = key) => `
           <figure class="couple__card reveal">
             <button class="flip" type="button" aria-pressed="false" aria-label="Tap to flip the photo of ${name}">
               <span class="flip__face flip__front">
                 <!-- Photo: edit tools/source/couple-${key}.webp, then run tools/prepare-couple-photos.py -->
-                <img src="${up}assets/${key}.webp" alt="Portrait of ${name}" width="900" height="1200" loading="lazy" decoding="async" />
+                <img src="${up}assets/${photo}.webp" alt="Portrait of ${name}" width="900" height="1200" loading="lazy" decoding="async" />
                 <span class="flip__badge" aria-hidden="true"><svg><use href="#i-flip"/></svg></span>
               </span>
               <span class="flip__face flip__back" aria-hidden="true" style="background-image:url('${up}assets/back-${key}.webp')">
@@ -213,8 +218,8 @@ function page(p) {
               <span class="couple__kin">${tr(kinEn, kinOr)}</span>
             </figcaption>
           </figure>`;
-  const groomCard = coupleCard("groom", GROOM, GROOM_OR, "ଆୟୁଷ୍ମାନ", "The Groom", "Elder son of<br />Mrs. Muktirani Patra<br />&amp; Mr. Pashupati Patra", "ମୁକ୍ତିରାଣୀ ପାତ୍ର ଓ<br />ପଶୁପତି ପାତ୍ରଙ୍କର,<br />ଜ୍ୟେଷ୍ଠ ପୁତ୍ର", FACTS.groom);
-  const brideCard = coupleCard("bride", BRIDE, BRIDE_OR, "ଆୟୁଷ୍ମତି", "The Bride", "Daughter of<br />Mrs. Subhashree Parija<br />&amp; Mr. Parameswar Parija", "ଶୁଭଶ୍ରୀ ପରିଜା ଓ<br />ପରମେଶ୍ୱର ପରିଜାଙ୍କର,<br />ପୁତ୍ରୀ", FACTS.bride);
+  const groomCard = coupleCard("groom", GROOM, GROOM_OR, "ଆୟୁଷ୍ମାନ", "The Groom", "Elder son of<br />Mrs. Muktirani Patra<br />&amp; Mr. Pashupati Patra", "ମୁକ୍ତିରାଣୀ ପାତ୍ର ଓ<br />ପଶୁପତି ପାତ୍ରଙ୍କର,<br />ଜ୍ୟେଷ୍ଠ ପୁତ୍ର", FACTS.groom, p.groomPhoto || "groom");
+  const brideCard = coupleCard("bride", BRIDE, BRIDE_OR, "ଆୟୁଷ୍ମତି", "The Bride", (p.onlyDaughter ? "Only daughter of" : "Daughter of") + "<br />Mrs. Subhashree Parija<br />&amp; Mr. Parameswar Parija", "ଶୁଭଶ୍ରୀ ପରିଜା ଓ<br />ପରମେଶ୍ୱର ପରିଜାଙ୍କର,<br />" + (p.onlyDaughter ? "ଏକମାତ୍ର ପୁତ୍ରୀ" : "ପୁତ୍ରୀ"), FACTS.bride);
   const events = p.events.map((e, i) => eventCard(e, i, p.events.length, up)).join("\n");
   const eventChips = p.events
     .map((e) => `<label class="chip"><input type="checkbox" name="events" value="${esc(e.title)}" checked /><span class="chip__body"><span class="chip__title">${tr(esc(e.title), OD_TITLES[e.title])}</span><span class="chip__date">${tr(shortDate(e.date), odShort(e.date))}</span></span></label>`)
@@ -224,7 +229,7 @@ function page(p) {
     storageKey: `am-wedding-rsvp-${p.path.replace("/", "-")}`,
   });
 
-  return `<!DOCTYPE html>
+  let html = `<!DOCTYPE html>
 <html lang="en" class="no-js">
 <head>
   <meta charset="UTF-8" />
@@ -507,6 +512,7 @@ ${events}
     <footer class="footer">
       <svg class="footer__heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" fill="currentColor"/></svg>
       <p class="footer__names">${tr(first, firstOr)} <span>${tr("&amp;", "ଓ")}</span> ${tr(second, secondOr)}</p>
+      ${p.inviteLine ? `<p class="footer__invite">${tr("We cordially invite you &amp; your family to be a part of our celebration and endow us with your blessings and love", "ଆମ ଉତ୍ସବରେ ସାମିଲ୍ ହୋଇ ଆମକୁ ଆପଣଙ୍କ ଆଶୀର୍ବାଦ ଓ ସ୍ନେହ ପ୍ରଦାନ କରିବା ପାଇଁ ଆମେ ଆପଣଙ୍କୁ ଓ ଆପଣଙ୍କ ପରିବାରକୁ ସାଦର ନିମନ୍ତ୍ରଣ କରୁଛୁ")}</p>` : ""}
       <p class="footer__text">${tr("With love and gratitude, we look forward to celebrating with you", "ପ୍ରେମ ଓ କୃତଜ୍ଞତା ସହ, ଆପଣଙ୍କ ସହ ଏହି ଉତ୍ସବ ପାଳନ କରିବାକୁ ଅପେକ୍ଷାରେ ଅଛୁ")}</p>
       <p class="footer__tag">#AbinashWedsMousumi</p>
       <button class="btn btn--gold footer__share" type="button" id="share-btn"><svg aria-hidden="true"><use href="#i-share"/></svg>${tr("Share this invitation", "ନିମନ୍ତ୍ରଣ ଶେୟାର୍ କରନ୍ତୁ")}</button>
@@ -553,6 +559,10 @@ ${events}
 </body>
 </html>
 `;
+  if (p.noShagun) {
+    html = html.replace(/\n      <!-- GIFTS[\s\S]*?<\/section>\n/, "\n").replace(/\n  <!-- Shagun popup -->[\s\S]*?<\/dialog>\n/, "\n");
+  }
+  return html;
 }
 
 /* ------------------------------------------------------------------ landing page at / */

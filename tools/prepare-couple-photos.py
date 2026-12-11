@@ -134,4 +134,4 @@ if __name__ == "__main__":
     for n in ("groom", "bride"):
         make(n)
     # abinash/v2 uses a different groom photo: crop 452..1577 x 40..1540 of the 2000 x 1904 original, head and waist-up
-    make_variant("groom-v2", "couple-groom-v2.jpg", (452, 40, 1577, 1540), "groom", gain=1.08)
+    make_variant("groom-v2", "couple-groom-v2.jpg", (452, 40, 1577, 1540), "groom", gain=1.3)

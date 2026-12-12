@@ -67,7 +67,10 @@ const PAGES = [
     groomPhoto: "groom-v2",        // a different photo of the groom (assets/groom-v2.webp)
     onlyDaughter: true,            // "Only daughter of ..." under the bride
     noShagun: true,                // no Shagun / gift section
-    inviteLine: true }             // the "we cordially invite you & your family ..." line above the Share button,
+    splashMantra: true,            // splash screen: "Om Shree Ganeshaya Namah" instead of "You are cordially invited"
+    noHeroMantra: true,            // no mantra on the home screen
+    heroInvite: true,              // home screen: the invitation sentence instead of "Join us for / The Wedding of"
+    awaiting: true }               // footer: "Eagerly awaiting you: Abhisek, Abhijit, Abhigyan & family"
 ];
 
 /* ------------------------------------------------------------------ helpers */
@@ -281,7 +284,9 @@ ${SPRITE.trimEnd()}
     <div class="opener__veil" aria-hidden="true"></div>
 
     <p class="opener__hint opener__hint--above" id="opener-label">
-      <span class="opener__for">${tr("You are cordially invited", "ଆପଣଙ୍କୁ ସାଦର ନିମନ୍ତ୍ରଣ")}</span>
+      ${p.splashMantra
+        ? `<span class="opener__mantra">${tr("॥ Om Shree Ganeshaya Namah ॥", "॥ ଓଁ ଶ୍ରୀ ଗଣେଶାୟ ନମଃ ॥")}</span>`
+        : `<span class="opener__for">${tr("You are cordially invited", "ଆପଣଙ୍କୁ ସାଦର ନିମନ୍ତ୍ରଣ")}</span>`}
     </p>
 
     <button class="envelope" id="envelope" type="button" aria-describedby="opener-label">
@@ -308,16 +313,18 @@ ${SPRITE.trimEnd()}
   <div class="app" id="app">
 
     <!-- HERO -->
-    <header class="hero" id="home">
+    <header class="hero${p.heroInvite ? " hero--invite" : ""}" id="home">
       <div class="hero__petals" aria-hidden="true">
         <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
       </div>
 
       <div class="hero__content">
-        <button class="hero__mantra" type="button" lang="or" id="mantra" aria-label="Tap for a blessing">॥ ଶ୍ରୀ ଗଣେଶାୟ ନମଃ ॥</button>
+        ${p.noHeroMantra ? "" : `<button class="hero__mantra" type="button" lang="or" id="mantra" aria-label="Tap for a blessing">॥ ଶ୍ରୀ ଗଣେଶାୟ ନମଃ ॥</button>`}
         <span class="divider" aria-hidden="true"></span>
-        <p class="hero__lead">${tr("Join us for", "ଆମ ସହ ଆନନ୍ଦ ବାଣ୍ଟିବାକୁ ଆସନ୍ତୁ")}</p>
-        <p class="hero__the">${tr("The Wedding of", "ଶୁଭ ବିବାହ ଉତ୍ସବ")}</p>
+        ${p.heroInvite
+          ? `<p class="hero__invite">${tr("We cordially invite you &amp; your family to be a part of our celebration and endow us with your blessings and love", "ଆମ ଉତ୍ସବରେ ସାମିଲ୍ ହୋଇ ଆମକୁ ଆପଣଙ୍କ ଆଶୀର୍ବାଦ ଓ ସ୍ନେହ ପ୍ରଦାନ କରିବା ପାଇଁ ଆମେ ଆପଣଙ୍କୁ ଓ ଆପଣଙ୍କ ପରିବାରକୁ ସାଦର ନିମନ୍ତ୍ରଣ କରୁଛୁ")}</p>`
+          : `<p class="hero__lead">${tr("Join us for", "ଆମ ସହ ଆନନ୍ଦ ବାଣ୍ଟିବାକୁ ଆସନ୍ତୁ")}</p>
+        <p class="hero__the">${tr("The Wedding of", "ଶୁଭ ବିବାହ ଉତ୍ସବ")}</p>`}
         <h1 class="hero__names" data-order="${bridePage ? "mo-ab" : "ab-mo"}">
           <span class="hero__name" data-n="${first === "Abinash" ? "ab" : "mo"}" data-or="${esc(firstOr)}">${first}</span>
           <span class="hero__amp">${tr("&amp;", "ଓ")}</span>
@@ -512,8 +519,8 @@ ${events}
     <footer class="footer">
       <svg class="footer__heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" fill="currentColor"/></svg>
       <p class="footer__names">${tr(first, firstOr)} <span>${tr("&amp;", "ଓ")}</span> ${tr(second, secondOr)}</p>
-      ${p.inviteLine ? `<p class="footer__invite">${tr("We cordially invite you &amp; your family to be a part of our celebration and endow us with your blessings and love", "ଆମ ଉତ୍ସବରେ ସାମିଲ୍ ହୋଇ ଆମକୁ ଆପଣଙ୍କ ଆଶୀର୍ବାଦ ଓ ସ୍ନେହ ପ୍ରଦାନ କରିବା ପାଇଁ ଆମେ ଆପଣଙ୍କୁ ଓ ଆପଣଙ୍କ ପରିବାରକୁ ସାଦର ନିମନ୍ତ୍ରଣ କରୁଛୁ")}</p>` : ""}
       <p class="footer__text">${tr("With love and gratitude, we look forward to celebrating with you", "ପ୍ରେମ ଓ କୃତଜ୍ଞତା ସହ, ଆପଣଙ୍କ ସହ ଏହି ଉତ୍ସବ ପାଳନ କରିବାକୁ ଅପେକ୍ଷାରେ ଅଛୁ")}</p>
+      ${p.awaiting ? `<p class="footer__awaiting"><span class="footer__awaiting-label">${tr("Eagerly awaiting you", "ଆପଣଙ୍କ ଅପେକ୍ଷାରେ")}</span><span class="footer__awaiting-names">${tr("Abhisek, Abhijit, Abhigyan &amp; family", "ଅଭିଷେକ, ଅଭିଜିତ୍, ଅଭିଜ୍ଞାନ ଓ ପରିବାର")}</span></p>` : ""}
       <p class="footer__tag">#AbinashWedsMousumi</p>
       <button class="btn btn--gold footer__share" type="button" id="share-btn"><svg aria-hidden="true"><use href="#i-share"/></svg>${tr("Share this invitation", "ନିମନ୍ତ୍ରଣ ଶେୟାର୍ କରନ୍ତୁ")}</button>
     </footer>

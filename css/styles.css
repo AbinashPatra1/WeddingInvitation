@@ -1581,4 +1581,5 @@ html[lang="or"] .footer__awaiting-names { font-size: 1.1rem; line-height: 1.6; }
   html[lang="or"] .hero--invite .hero__date { font-size: 0.85rem; }
   html[lang="or"] .hero--invite .hero__tithi { font-size: 0.92rem; }
 }
-@media (max-height: 820px) { .hero--invite .scroll-cue { display: none; } }
+/* the scroll icon would sit on the (longer) text of this home screen */
+.hero--invite .scroll-cue { display: none; }

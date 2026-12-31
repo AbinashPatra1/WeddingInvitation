@@ -7,7 +7,7 @@ Four mobile-first invitations built with plain HTML, CSS and JavaScript, generat
 | Bride v1 (Engagement, Sangeet & Mehendi, Haldi, Wedding) | `/pari/v1/` |
 | Bride v2 (Wedding) | `/pari/v2/` |
 | Groom v1 (Mehendi, Haldi, Wedding, Reception) | `/abinash/v1/` |
-| Groom v2 (Haldi, Wedding, Reception) | `/abinash/v2/` |
+| Groom v2 (Mangalapaka & Mehendi, Haldi, Wedding, Reception) | `/abinash/v2/` |
 
 The root `/` shows only a neutral "please open the link you were sent" page. Bride pages list Mousumi first, groom pages list Abinash first.
 

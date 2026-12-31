@@ -47,23 +47,34 @@ const VENUE = {
     nameOr: "ନୋସି ରେସିଡେନ୍ସି", addrOr: "ନୋସି ବିଜନେସ୍ ପାର୍କ, ବାମ୍ପଦା, କୁରୁଡ଼ା, ବାଲେଶ୍ୱର" },
 };
 /* start/end are IST. End times are assumptions used only for the "Save to calendar" file. */
+const MANGALAPAKA_PLAN = [
+  { time: "12:00 PM", t24: "12:00", label: "Mangalapaka", labelOr: "ମଙ୍ଗଳାପାକ" },
+  { time: "7:00 PM", t24: "19:00", label: "Mehendi", labelOr: "ମେହେନ୍ଦି" },
+  { time: "9:00 PM", t24: "21:00", label: "Dinner", labelOr: "ରାତ୍ରୀ ଭୋଜନ" },
+];
 const EV = {
+  // groom's family, 9 Feb: starts at noon with Mangalapaka. End time is an assumption (used only for "Save to calendar").
+  mangalapakaMehendi: { art: "mehendi", paint: "mehendi", icon: "i-music", title: "Mangalapaka & Mehendi", date: "2027-02-09", start: "12:00", end: "23:00", venue: VENUE.patra, plan: MANGALAPAKA_PLAN, planLabel: "Order of events", planLabelOr: "କାର୍ଯ୍ୟକ୍ରମ କ୍ରମ" },
   engagement: { art: "engagement", icon: "i-rings", title: "Engagement", date: "2027-01-27", start: "10:00", end: "12:00", venue: VENUE.temple },
   sangeetMehendi: { art: "sangeet", paint: "sangeet-mehendi", icon: "i-music", title: "Sangeet & Mehendi", date: "2027-02-09", start: "19:00", end: "23:00", venue: VENUE.parija },
   mehendiGroom: { art: "mehendi", paint: "mehendi", icon: "i-music", title: "Mehendi", date: "2027-02-09", start: "19:00", end: "23:00", venue: VENUE.patra },
   haldiBride: { art: "haldi", icon: "i-haldi", title: "Haldi", date: "2027-02-10", start: "09:00", end: "13:00", venue: VENUE.parija },
   haldiGroom: { art: "haldi", icon: "i-haldi", title: "Haldi", date: "2027-02-10", start: "09:00", end: "13:00", venue: VENUE.patra },
-  wedding: { art: "wedding", icon: "i-mandap", title: "Wedding", date: "2027-02-10", start: "19:00", end: "07:00+1", venue: VENUE.mandap, plan: WEDDING_PLAN, dark: true, main: true },
+  wedding: { art: "wedding", icon: "i-mandap", title: "Wedding", date: "2027-02-10", start: "19:00", end: "07:00+1", venue: VENUE.mandap, plan: WEDDING_PLAN, planLabel: "Wedding day order of events", planLabelOr: "ବିବାହ ଦିନର କାର୍ଯ୍ୟକ୍ରମ", dark: true, main: true },
   reception: { art: "reception", icon: "i-glass", title: "Reception", date: "2027-02-12", start: "19:00", end: "23:00", venue: VENUE.noc, dark: true },
 };
 
 /* ------------------------------------------------------------------ the four invitations */
 const PAGES = [
   { path: "pari/v1", label: "Bride v1", side: "bride", events: [EV.engagement, EV.sangeetMehendi, EV.haldiBride, EV.wedding] },
-  { path: "pari/v2", label: "Bride v2", side: "bride", events: [EV.wedding] },
-  { path: "abinash/v1", label: "Groom v1", side: "groom", events: [EV.mehendiGroom, EV.haldiGroom, EV.wedding, EV.reception] },
-  { path: "abinash/v2", label: "Groom v2", side: "groom", events: [EV.haldiGroom, EV.wedding, EV.reception],
+  { path: "pari/v2", label: "Bride v2", side: "bride", events: [EV.wedding],
+    noEventActions: true },        // no "Get Directions" / "Save" buttons on the event cards
+  { path: "abinash/v1", label: "Groom v1", side: "groom", events: [EV.mehendiGroom, EV.haldiGroom, EV.wedding, EV.reception],
+    place: "Baleswar, Odisha", placeOr: "ବାଲେଶ୍ୱର, ଓଡ଼ିଶା" },
+  { path: "abinash/v2", label: "Groom v2", side: "groom", events: [EV.mangalapakaMehendi, EV.haldiGroom, EV.wedding, EV.reception],
     // options only this page uses
+    tithiOr: "ମାଘ ଶୁକ୍ଳ ପକ୍ଷ, ଚତୁର୍ଥୀ ତିଥି",
+    place: "Baleswar, Odisha", placeOr: "ବାଲେଶ୍ୱର, ଓଡ଼ିଶା",
     groomPhoto: "groom-v2",        // a different photo of the groom (assets/groom-v2.webp)
     onlyDaughter: true,            // "Only daughter of ..." under the bride
     noShagun: true,                // no Shagun / gift section
@@ -108,6 +119,7 @@ const OD_DAYS = ["ରବିବାର", "ସୋମବାର", "ମଙ୍ଗଳବ
 const OD_MONTHS = ["ଜାନୁଆରୀ", "ଫେବୃଆରୀ", "ମାର୍ଚ୍ଚ", "ଏପ୍ରିଲ", "ମଇ", "ଜୁନ", "ଜୁଲାଇ", "ଅଗଷ୍ଟ", "ସେପ୍ଟେମ୍ବର", "ଅକ୍ଟୋବର", "ନଭେମ୍ବର", "ଡିସେମ୍ବର"];
 const OD_MON_SHORT = ["ଜାନୁ", "ଫେବୃ", "ମାର୍ଚ୍ଚ", "ଏପ୍ରି", "ମଇ", "ଜୁନ", "ଜୁଲା", "ଅଗ", "ସେପ୍ଟେ", "ଅକ୍ଟୋ", "ନଭେ", "ଡିସେ"];
 const OD_TITLES = {
+  "Mangalapaka & Mehendi": "ମଙ୍ଗଳାପାକ ଓ ମେହେନ୍ଦି",
   "Engagement": "ଏଙ୍ଗେଜମେଣ୍ଟ",
   "Sangeet & Mehendi": "ସଂଗୀତ ଓ ମେହେନ୍ଦି",
   "Mehendi": "ମେହେନ୍ଦି",
@@ -137,13 +149,13 @@ const FACTS = {
   bride: { en: "She can spot the perfect shade of anything from a mile away 🎨", or: "ସେ ଯେକୌଣସି ଜିନିଷର ସବୁଠୁ ସୁନ୍ଦର ରଙ୍ଗ ଦୂରରୁ ଚିହ୍ନିପାରେ 🎨" },
 };
 
-function eventCard(ev, i, total, up) {
+function eventCard(ev, i, total, up, noActions = false) {
   const { start, end } = isoRange(ev);
   const dir = ev.venue.map;
   const plan = ev.plan
     ? `<details class="more">
                   <summary>${tr("More details", "ଅଧିକ ବିବରଣୀ")}<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-                  <ol class="timeline" aria-label="Wedding day order of events">${ev.plan
+                  <ol class="timeline" aria-label="${esc(ev.planLabel || "Order of events")}">${ev.plan
                     .map((p) => `<li><time>${tr(p.time, odClock(p.t24))}${p.note ? `<small>${tr(p.note, p.noteOr)}</small>` : ""}</time><span>${tr(esc(p.label), p.labelOr)}</span></li>`)
                     .join("")}</ol>
                 </details>`
@@ -172,14 +184,14 @@ function eventCard(ev, i, total, up) {
                   <svg aria-hidden="true"><use href="#i-pin"/></svg>
                   <p><strong>${tr(esc(ev.venue.name), ev.venue.nameOr)}</strong><br />${tr(esc(ev.venue.addr), ev.venue.addrOr)}</p>
                 </div>
-                <div class="event__actions">
+                ${noActions ? "" : `                <div class="event__actions">
                   <a class="btn btn--gold" target="_blank" rel="noopener" href="${dir}">
                     <svg aria-hidden="true"><use href="#i-nav"/></svg>${tr("Get Directions", "ରାସ୍ତା ଦେଖନ୍ତୁ")}
                   </a>
                   <button class="btn btn--ghost js-ics" type="button" aria-label="Save ${esc(ev.title)} to calendar">
                     <svg aria-hidden="true"><use href="#i-calendar"/></svg>${tr("Save", "ସେଭ୍ କରନ୍ତୁ")}
                   </button>
-                </div>
+                </div>`}
               </div>
             </div>
           </li>`;
@@ -197,7 +209,8 @@ function page(p) {
   const url = `${SITE}/${p.path}/`;
   const up = "../../";
   const pageTitle = `${first} &amp; ${second} · Wedding Invitation`;
-  const ogDesc = "Join us as we begin our forever · 10 February 2027 · Tirtol, Odisha";
+  const placeEn = p.place || "Tirtol, Odisha", placeOr = p.placeOr || "ତିର୍ତୋଲ, ଓଡ଼ିଶା";   // shown on the home screen and in link previews
+  const ogDesc = `Join us as we begin our forever · 10 February 2027 · ${placeEn}`;
   const coupleCard = (key, name, nameOr, prefixOr, role, kinEn, kinOr, fact, photo = key) => `
           <figure class="couple__card reveal">
             <button class="flip" type="button" aria-pressed="false" aria-label="Tap to flip the photo of ${name}">
@@ -223,12 +236,12 @@ function page(p) {
           </figure>`;
   const groomCard = coupleCard("groom", GROOM, GROOM_OR, "ଆୟୁଷ୍ମାନ", "The Groom", "Elder son of<br />Mrs. Muktirani Patra<br />&amp; Mr. Pashupati Patra", "ମୁକ୍ତିରାଣୀ ପାତ୍ର ଓ<br />ପଶୁପତି ପାତ୍ରଙ୍କର,<br />ଜ୍ୟେଷ୍ଠ ପୁତ୍ର", FACTS.groom, p.groomPhoto || "groom");
   const brideCard = coupleCard("bride", BRIDE, BRIDE_OR, "ଆୟୁଷ୍ମତି", "The Bride", (p.onlyDaughter ? "Only daughter of" : "Daughter of") + "<br />Mrs. Subhashree Parija<br />&amp; Mr. Parameswar Parija", "ଶୁଭଶ୍ରୀ ପରିଜା ଓ<br />ପରମେଶ୍ୱର ପରିଜାଙ୍କର,<br />" + (p.onlyDaughter ? "ଏକମାତ୍ର ପୁତ୍ରୀ" : "ପୁତ୍ରୀ"), FACTS.bride);
-  const events = p.events.map((e, i) => eventCard(e, i, p.events.length, up)).join("\n");
+  const events = p.events.map((e, i) => eventCard(e, i, p.events.length, up, !!p.noEventActions)).join("\n");
   const eventChips = p.events
     .map((e) => `<label class="chip"><input type="checkbox" name="events" value="${esc(e.title)}" checked /><span class="chip__body"><span class="chip__title">${tr(esc(e.title), OD_TITLES[e.title])}</span><span class="chip__date">${tr(shortDate(e.date), odShort(e.date))}</span></span></label>`)
     .join("");
   const inviteCfg = JSON.stringify({
-    id: p.label, first, second, weddingDate: WEDDING_ISO, whatsappNumber: RSVP_NUMBER,
+    id: p.label, first, second, place: placeEn.split(",")[0], weddingDate: WEDDING_ISO, whatsappNumber: RSVP_NUMBER,
     storageKey: `am-wedding-rsvp-${p.path.replace("/", "-")}`,
   });
 
@@ -256,7 +269,7 @@ function page(p) {
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Wedding invitation of ${first} &amp; ${second}, 10 February 2027, Tirtol, Odisha" />
+  <meta property="og:image:alt" content="Wedding invitation of ${first} &amp; ${second}, 10 February 2027, ${placeEn}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${pageTitle}" />
   <meta name="twitter:description" content="${ogDesc}" />
@@ -332,9 +345,9 @@ ${SPRITE.trimEnd()}
         </h1>
         <p class="hero__date">
           <time datetime="2027-02-10">${tr("Wednesday · 10 February 2027", "ବୁଧବାର · ୧୦ ଫେବୃଆରୀ ୨୦୨୭ · ସନ୍ଧ୍ୟା ୭:୦୦")}</time>
-          <span class="hero__tithi" lang="or">ଫାଲ୍ଗୁନ କୃଷ୍ଣ ପକ୍ଷ, ନବମୀ ତିଥି</span>
+          <span class="hero__tithi" lang="or">${p.tithiOr || "ଫାଲ୍ଗୁନ କୃଷ୍ଣ ପକ୍ଷ, ନବମୀ ତିଥି"}</span>
         </p>
-        <p class="hero__place">${tr("Tirtol, Odisha", "ତିର୍ତୋଲ, ଓଡ଼ିଶା")}</p>
+        <p class="hero__place">${tr(placeEn, placeOr)}</p>
       </div>
 
       <a class="scroll-cue" href="#countdown" aria-label="Scroll to details">
